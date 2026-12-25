@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: find-my-item-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-find_my_item}
+      MYSQL_USER: ${DB_USERNAME:-findmyitem_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-findmyitem_dev_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-findmyitem_root_pass}
+      TZ: Asia/Seoul
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+09:00
+    volumes:
+      - find_my_item_mysql_data:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  find_my_item_mysql_data:
+    name: find_my_item_mysql_data

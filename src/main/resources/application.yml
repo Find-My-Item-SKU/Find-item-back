@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: find-my-item-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:find_my_item}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USERNAME:findmyitem_user}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Seoul
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 30MB
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  auth:
+    mode: ${AUTH_MODE:BEARER}
+  storage:
+    upload-base-dir: ${STORAGE_UPLOAD_BASE_DIR:./storage/uploads}
+  ai:
+    provider: ${AI_VERIFICATION_PROVIDER:MOCK}
+
+logging:
+  level:
+    root: INFO
+    com.capstone.findmyitem: DEBUG
+    org.springframework.security: INFO
