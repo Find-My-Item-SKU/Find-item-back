@@ -7,9 +7,16 @@ public enum ReturnRequestStatus {
     ADDITIONAL_INFO,
     APPROVED,
     REJECTED,
-    COMPLETED;
+    COMPLETED,
+    SUPERSEDED;
 
     public boolean canBeReplacedOnReapply() {
-        return this != APPROVED && this != COMPLETED;
+        return this == SUBMITTED || this == AI_PROCESSING
+                || this == ADMIN_REVIEW || this == ADDITIONAL_INFO;
+    }
+
+    /** A rejected decision stays intact when a successor is submitted. */
+    public boolean canStartReapplication() {
+        return this == REJECTED || canBeReplacedOnReapply();
     }
 }
