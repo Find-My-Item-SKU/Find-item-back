@@ -21,8 +21,8 @@
 
 database/에는 초기 스키마와 시드가 있습니다. 공통 Flyway 이력은 src/main/resources/db/migration/에 있습니다.
 
-## DB v3.2 · MySQL 통합 스키마
+## DB v3.3 · 승인과 물품 인계
 
-[설치·사전 점검과 테스트](database/v32/README.md) · [ERD](database/v32/ERD.md)
+[설치와 검증](database/v33/README.md) · [ERD](database/v33/ERD.md) · [상태 전이와 호출 규칙](database/v33/Backend.md)
 
-MySQL은 공통 V1·V2 이후 V3_1과 V3_2를 적용합니다. 기존 3.1 서버는 기동 전에 사전 점검을 수행하세요. 로컬과 팀 서버 모두 15개 업무 테이블을 사용합니다. H2 preview는 V1·V2만 적용합니다.
+기존 MySQL 3.2는 기동 전 database/v33/01_preflight.sql로 확인하세요. 로컬과 팀 서버는 같은 Flyway V1, V2, V3_1, V3_2, V3_3을 적용합니다. H2 preview는 V1·V2만 사용합니다. 시연 SQL은 폐기 가능한 별도 DB에서만 실행하세요.
