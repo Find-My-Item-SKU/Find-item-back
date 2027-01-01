@@ -19,4 +19,8 @@
 2. `docker compose --env-file .env -f infra/docker-compose.yml up -d`로 MySQL을 시작합니다.
 3. IDE에서 동일한 DB 설정을 서버 환경 변수로 지정하고 기본 local 프로필에서 실행합니다. Gradle은 .env를 자동으로 읽지 않습니다.
 
-database/에는 초기 스키마와 시드가 있습니다. Flyway 이력은 src/main/resources/db/migration/에서 관리합니다.
+database/에는 초기 스키마와 시드가 있습니다. 공통 Flyway 이력은 src/main/resources/db/migration/에 있습니다.
+
+## DB v3.1 · 재신청과 거절 이력
+
+MySQL 프로필은 src/main/resources/db/mysql/의 V3_1도 적용합니다. Docker의 초기 스키마는 V1 기준입니다. 서버 기동 후 Flyway 이력에서 3.1 성공을 확인하세요. H2 preview와 테스트는 V1·V2 범위이므로 [MySQL 검증 절차](database/S08.md)도 실행합니다.

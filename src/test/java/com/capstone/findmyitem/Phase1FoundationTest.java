@@ -174,7 +174,11 @@ class Phase1FoundationTest {
         assertThat(saved.isActive()).isTrue();
 
         assertThat(ReturnRequestStatus.SUBMITTED.canBeReplacedOnReapply()).isTrue();
-        assertThat(ReturnRequestStatus.REJECTED.canBeReplacedOnReapply()).isTrue();
+        assertThat(ReturnRequestStatus.REJECTED.canBeReplacedOnReapply()).isFalse();
+        assertThat(ReturnRequestStatus.REJECTED.canStartReapplication()).isTrue();
+        assertThat(ReturnRequestStatus.SUPERSEDED.canStartReapplication()).isFalse();
+        assertThat(ReturnRequestStatus.APPROVED.canStartReapplication()).isFalse();
+        assertThat(ReturnRequestStatus.COMPLETED.canStartReapplication()).isFalse();
         assertThat(ReturnRequestStatus.APPROVED.canBeReplacedOnReapply()).isFalse();
         assertThat(ReturnRequestStatus.COMPLETED.canBeReplacedOnReapply()).isFalse();
     }
