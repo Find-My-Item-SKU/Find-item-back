@@ -127,15 +127,15 @@ class Phase1FoundationTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("5. 관리자(ADMIN)가 아직 미구현된 스텁 API 호출 시 501 FEATURE_NOT_IMPLEMENTED를 반환한다")
-    void adminAccessToStubRouteReturns501() throws Exception {
+    @DisplayName("5. 관리자는 입고 대기 목록을 조회할 수 있다")
+    void adminCanReadStorageQueue() throws Exception {
         mockMvc.perform(get("/api/admin/storage-records"))
-                .andExpect(status().isNotImplemented())
-                .andExpect(jsonPath("$.error.code").value("FEATURE_NOT_IMPLEMENTED"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray());
     }
 
     @Test
-    @DisplayName("6. C1~C17 연결 계약 빈들이 순환 참조 없이 주입되고 미구현 스텁임을 명확히 알린다")
+    @DisplayName("6. C1~C17 연결 계약 빈들이 순환 참조 없이 주입되고 미등록 물품을 구분한다")
     void contractBeansAreWiredWithoutCircularDependency() {
         assertThat(userReadService).isNotNull();
         assertThat(authorizationService).isNotNull();
@@ -148,10 +148,10 @@ class Phase1FoundationTest {
         assertThat(imageService).isNotNull();
         assertThat(locationService).isNotNull();
 
-        assertThatThrownBy(() -> itemQueryService.getFoundItemForClaim(1L))
+        assertThatThrownBy(() -> itemQueryService.getFoundItemForClaim(-1L))
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).getErrorCode())
-                .isEqualTo(ErrorCode.FEATURE_NOT_IMPLEMENTED);
+                .isEqualTo(ErrorCode.ITEM_NOT_FOUND);
     }
 
     @Test
@@ -184,12 +184,12 @@ class Phase1FoundationTest {
     }
 
     @Test
-    @DisplayName("9. Flyway V1(14개 테이블) 및 V2(기본 카테고리 6개, 시연 보관장소 3개) 마이그레이션이 정상 적용된다")
+    @DisplayName("9. Flyway V1(14개 테이블) 및 V2~V3(기본 카테고리 7개, 시연 보관장소 3개) 마이그레이션이 정상 적용된다")
     void flywayMigrationsAreAppliedCorrectly() {
         Integer categoryCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM item_categories", Integer.class);
         Integer locationCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM storage_locations", Integer.class);
 
-        assertThat(categoryCount).isEqualTo(6);
+        assertThat(categoryCount).isEqualTo(7);
         assertThat(locationCount).isEqualTo(3);
     }
 

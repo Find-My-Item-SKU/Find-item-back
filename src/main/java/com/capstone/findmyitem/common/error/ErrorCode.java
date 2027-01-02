@@ -14,6 +14,8 @@ public enum ErrorCode {
     STORAGE_NOT_CONFIRMED(HttpStatus.CONFLICT, "관리자의 실물 입고 확인이 아직 완료되지 않았습니다."),
     RETURN_REQUEST_NOT_FOUND(HttpStatus.NOT_FOUND, "반환 신청 정보를 찾을 수 없거나 조회 권한이 없습니다."),
     RETURN_STATE_CONFLICT(HttpStatus.CONFLICT, "현재 신청 상태에서는 요청한 처리를 수행할 수 없거나 이미 승인된 건이 존재합니다."),
+    CLAIM_LIMIT(HttpStatus.TOO_MANY_REQUESTS, "누적 제재로 반환 신청이 제한됐어요. 신청 제한 안내를 확인해 주세요."),
+    IMAGE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "사진 한 장은 10MB 이하, 한 요청은 30MB 이하만 가능해요."),
     SELF_CLAIM_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "본인이 등록한 습득물에는 반환 신청을 할 수 없습니다."),
     AI_REQUEST_FAILED(HttpStatus.BAD_GATEWAY, "AI 비교 분석 요청에 실패했습니다. 관리자 수동 심사로 진행됩니다."),
     IMAGE_ACCESS_DENIED(HttpStatus.FORBIDDEN, "비공개 사진에 접근할 권한이 없습니다."),

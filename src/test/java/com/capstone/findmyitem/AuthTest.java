@@ -41,5 +41,18 @@ class AuthTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.nickname").value("student"));
         mvc.perform(get("/api/me").header("Authorization", auth + "bad")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/storage-records").header("Authorization", auth)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/me").header("Authorization", auth).contentType("application/json")
+                        .content("{\"nickname\":\"새 이름\",\"role\":\"ADMIN\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.role").value("USER"))
+                .andExpect(jsonPath("$.data.nickname").value("새 이름"));
+        mvc.perform(patch("/api/me").header("Authorization",auth).contentType("application/json")
+                        .content("{\"nickname\":\"  \"}"))
+                .andExpect(status().isBadRequest());
+        var another = mvc.perform(post("/api/auth/login").contentType("application/json").content(login))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        var otherToken = "Bearer " + json.readTree(another.getContentAsString()).at("/data/accessToken").asText();
+        mvc.perform(post("/api/auth/logout").header("Authorization", auth)).andExpect(status().isOk());
+        mvc.perform(get("/api/me").header("Authorization", auth)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me").header("Authorization", otherToken)).andExpect(status().isOk());
     }
 }

@@ -43,6 +43,9 @@ public class ItemStorage {
     @Column(name = "received_at")
     private LocalDateTime receivedAt;
 
+    @Column(name = "released_by")
+    private Long releasedBy;
+
     @Column(name = "released_at")
     private LocalDateTime releasedAt;
 
@@ -121,8 +124,9 @@ public class ItemStorage {
         }
     }
 
-    public void markReturned() {
+    public void markReturned(Long admin) {
+        this.releasedBy = admin;
         this.storageStatus = StorageStatus.RETURNED;
-        this.releasedAt = LocalDateTime.now();
+        this.releasedAt = LocalDateTime.now(java.time.ZoneOffset.UTC).withNano(0);
     }
 }

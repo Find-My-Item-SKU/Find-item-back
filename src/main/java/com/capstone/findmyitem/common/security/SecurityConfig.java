@@ -38,7 +38,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users, RevokedSessions revoked) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
@@ -53,11 +53,13 @@ public class SecurityConfig {
                             } catch (NumberFormatException ex) {
                                 throw new InvalidBearerTokenException("Invalid subject");
                             }
+                            if (token.getExpiresAt() == null || revoked.contains(token.getId()))
+                                throw new InvalidBearerTokenException("Session ended");
                             var user = users.findById(id).filter(u -> u.isActive())
                                     .orElseThrow(() -> new InvalidBearerTokenException("Inactive user"));
                             String role = user.getRole().name();
                             return UsernamePasswordAuthenticationToken.authenticated(
-                                    new AuthenticatedUser(id, user.getEmail(), role), null,
+                                    new AuthenticatedUser(id, user.getEmail(), role, token.getId(), token.getExpiresAt().getEpochSecond()), null,
                                     List.of(new SimpleGrantedAuthority("ROLE_" + role)));
                         })))
                 .exceptionHandling(ex -> ex

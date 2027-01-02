@@ -45,6 +45,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+            org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.HttpMediaTypeNotSupportedException.class,
             ConstraintViolationException.class,
             HttpMessageNotReadableException.class,
             IllegalArgumentException.class,
@@ -55,6 +58,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(ErrorCode.INVALID_INPUT.getHttpStatus())
                 .body(ApiErrorResponse.of(ErrorCode.INVALID_INPUT.name(), ErrorCode.INVALID_INPUT.getDefaultMessage()));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleLargeFile(Exception ex) {
+        return handleBusinessException(new BusinessException(ErrorCode.IMAGE_TOO_LARGE));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

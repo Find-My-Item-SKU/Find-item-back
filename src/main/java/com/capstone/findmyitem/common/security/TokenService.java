@@ -48,6 +48,7 @@ public class TokenService {
     public String issue(Long id) {
         Instant now = Instant.now();
         var claims = JwtClaimsSet.builder().issuer(ISSUER).subject(id.toString())
+                .id(java.util.UUID.randomUUID().toString())
                 .issuedAt(now).expiresAt(now.plusSeconds(lifetime)).build();
         var header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
