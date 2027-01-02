@@ -19,19 +19,21 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class AuthController {
     private final UserRepository users;
+    private final RevokedSessions revoked;
     private final PasswordEncoder passwords;
     private final TokenService tokens;
 
-    public AuthController(UserRepository users, PasswordEncoder passwords, TokenService tokens) {
+    public AuthController(UserRepository users, PasswordEncoder passwords, TokenService tokens, RevokedSessions revoked) {
+        this.revoked = revoked;
         this.users = users;
         this.passwords = passwords;
         this.tokens = tokens;
     }
 
-    public record Signup(@NotBlank @Email @Size(max=190) String email,
+    public record Signup(@NotBlank @Email @Size(max=254) String email,
                          @NotBlank @Size(min=8, max=72) String password,
                          @NotBlank @Size(max=60) String nickname) {}
-    public record Login(@NotBlank @Email @Size(max=190) String email, @NotBlank String password) {}
+    public record Login(@NotBlank @Email @Size(max=254) String email, @NotBlank String password) {}
     public record Session(String accessToken) {}
     public record Profile(Long userId, String email, String nickname, UserRole role) {
         static Profile of(User u) {
@@ -67,14 +69,26 @@ public class AuthController {
         return ApiResponse.ok(new Session(tokens.issue(user.getId())));
     }
 
+    @PostMapping("/auth/logout")
+    public ApiResponse<Boolean> logout(@AuthenticationPrincipal AuthenticatedUser actor) {
+        revoked.revoke(actor);
+        return ApiResponse.ok(true);
+    }
+
+    public record Rename(@NotBlank @Size(max=60) String nickname) {}
+
+    @PatchMapping("/me")
+    @org.springframework.transaction.annotation.Transactional
+    public ApiResponse<Profile> rename(@AuthenticationPrincipal AuthenticatedUser actor, @Valid @RequestBody Rename body) {
+        var user = users.findById(actor.userId()).filter(User::isActive)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+        user.rename(body.nickname().strip());
+        return ApiResponse.ok(Profile.of(user));
+    }
+
     @GetMapping("/me")
     public ApiResponse<Profile> me(@AuthenticationPrincipal AuthenticatedUser actor) {
         return ApiResponse.ok(Profile.of(users.findById(actor.userId()).filter(User::isActive)
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))));
-    }
-
-    @GetMapping("/admin/storage-records")
-    public void adminStorageStub() {
-        throw new BusinessException(ErrorCode.FEATURE_NOT_IMPLEMENTED);
     }
 }

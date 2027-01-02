@@ -22,7 +22,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 190)
+    @Column(nullable = false, unique = true, length = 254)
     private String email;
 
     @Column(name = "password_hash", nullable = false, length = 255)
@@ -81,6 +81,10 @@ public class User {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public void rename(String nickname) {
+        this.nickname = nickname;
     }
 
     public String getNickname() {
